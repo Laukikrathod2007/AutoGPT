@@ -244,4 +244,4 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
-*Built with ❤️ using FastAPI, LangGraph, FAISS, and OpenAI.*
+*Built with ❤️ By LAUKIK.... using FastAPI, LangGraph, FAISS, and OpenAI.*
