@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoGPT Dev</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root {
+  --bg0:#080C12; --bg1:#0D1117; --bg2:#161B22; --bg3:#1C2330; --bg4:#21262D;
+  --border:#30363D; --border2:#3D444D; --blue:#4493F8; --blue-dim:#1F6FEB;
+  --teal:#39D353; --teal2:#26A641; --red:#F85149; --yellow:#D29922; --purple:#BC8CFF; --orange:#FFA657;
+  --txt0:#E6EDF3; --txt1:#8B949E; --txt2:#6E7681; --txt3:#484F58;
+  --f-head:'Syne',sans-serif; --f-body:'DM Sans',sans-serif; --f-mono:'Space Mono',monospace;
+  --rad:8px; --rad-lg:12px; --tran:0.18s ease;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg0); color:var(--txt0); font-family:var(--f-body); overflow:hidden; -webkit-font-smoothing:antialiased; }
+/* Utilities */
+.flx { display:flex; } .col { flex-direction:column; }
+.ic { align-items:center; } .jc { justify-content:center; } .jb { justify-content:space-between; }
+.w1 { width:100%; } .h1 { height:100%; } .gap2 { gap:8px; } .gap4 { gap:16px; }
+.tx-0 { color:var(--txt0); } .tx-1 { color:var(--txt1); } .tx-2 { color:var(--txt2); }
+.t-blu { color:var(--blue); } .t-red { color:var(--red); } .t-tea { color:var(--teal); } .t-pur { color:var(--purple); } .t-org { color:var(--orange); } .t-yel { color:var(--yellow); }
+.ts-11 { font-size:11px; } .ts-12 { font-size:12px; } .ts-13 { font-size:13px; } .ts-14 { font-size:14px; }
+.f-syn { font-family:var(--f-head); font-weight:700; } .f-mon { font-family:var(--f-mono); }
+/* Components */
+.card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rad); }
+.pill { display:inline-flex; align-items:center; border-radius:999px; padding:4px 12px; font-size:12px; background:var(--bg2); border:1px solid var(--border); }
+.bdg { display:inline-block; border-radius:4px; font-size:11px; padding:2px 6px; background:var(--bg3); }
+.btn { display:inline-flex; align-items:center; gap:8px; justify-content:center; transition:transform var(--tran), background var(--tran); cursor:pointer; font-size:14px; padding:8px 16px; border-radius:6px; border:none; color:var(--txt0); }
+.btn:active { transform:scale(0.97); }
+.btn-p { background:var(--blue-dim); font-weight:500; } .btn-p:hover { filter:brightness(1.1); }
+.btn-g { background:transparent; border:1px solid var(--border); color:var(--txt1); } .btn-g:hover { background:var(--bg3); color:var(--txt0); border-color:var(--border2); }
+.btn-d { background:transparent; border:1px solid var(--red); color:var(--red); } .btn-d:hover { background:rgba(248,81,73,0.1); }
+/* Inputs */
+input[type="text"], input[type="password"] { background:transparent; border:none; color:var(--txt0); font-family:var(--f-mono); width:100%; outline:none; font-size:14px; }
+textarea { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rad); color:var(--txt0); font-family:var(--f-body); padding:12px; resize:none; outline:none; width:100%; transition:border-color var(--tran); }
+textarea:focus { border-color:var(--blue); }
+::-webkit-scrollbar { width:6px; height:6px; } ::-webkit-scrollbar-track { background:var(--bg1); } ::-webkit-scrollbar-thumb { background:var(--border2); border-radius:3px; }
+/* App Shell */
+#nav { height:52px; background:rgba(13,17,23,0.85); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); z-index:100; position:fixed; top:0; left:0; right:0; padding:0 24px; transition:opacity 0.3s; }
+.nl { padding:6px 12px; border-radius:6px; color:var(--txt1); font-size:13px; font-weight:500; cursor:pointer; transition:var(--tran); } .nl:hover { color:var(--txt0); } .nl.act { background:var(--bg3); color:var(--txt0); }
+/* View System */
+.view { position:absolute; top:0; left:0; right:0; bottom:0; padding-top:52px; opacity:0; pointer-events:none; transform:translateY(6px); transition:opacity 250ms ease, transform 250ms ease; display:none; overflow-y:auto; }
+.view.act { display:flex; flex-direction:column; opacity:1; pointer-events:auto; transform:translateY(0); }
+/* --- View 1: Landing --- */
+#v-land { background:radial-gradient(var(--border) 1px, transparent 1px); background-size:32px 32px; padding-top:0; }
+.hero { max-width:720px; margin:80px auto 40px; text-align:center; position:relative; }
+.hero::before { content:''; position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:300px; height:200px; background:radial-gradient(circle, rgba(68,147,248,0.1) 0%, transparent 70%); pointer-events:none; }
+.hero h1 { font-family:var(--f-head); font-weight:800; font-size:64px; line-height:1.1; margin:24px 0 16px; }
+.repo-in { max-width:640px; margin:40px auto 20px; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rad-lg); padding:8px; transition:var(--tran); }
+.repo-in:focus-within { border-color:var(--blue); }
+.p-pipe { width:100%; max-width:900px; margin:60px auto; }
+.p-node { width:130px; text-align:center; position:relative; z-index:2; }
+.p-ic { width:48px; height:48px; border-radius:24px; background:var(--bg2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; }
+.p-arr { flex:1; height:2px; background:var(--border); margin:24px 8px 0; position:relative; overflow:hidden; }
+.p-arr::after { content:''; position:absolute; top:0; left:0; width:50%; height:100%; background:linear-gradient(90deg, transparent, var(--blue), transparent); animation:fl 1.5s linear infinite; }
+@keyframes fl { 0% { transform:translateX(-100%); } 100% { transform:translateX(200%); } }
+.uc-g { display:grid; grid-template-columns:1fr 1fr; gap:20px; flex:1; }
+.ucc { padding:20px; cursor:pointer; transition:var(--tran); } .ucc:hover { transform:translateY(-2px); border-color:var(--border2); }
+.tm-ln { position:relative; margin-top:32px; flex:1; } .tm-ln::before { content:''; position:absolute; top:16px; left:0; right:0; height:2px; background:var(--border); z-index:1; }
+.tm-nd { position:relative; z-index:2; text-align:center; } .tm-cr { width:32px; height:32px; border-radius:16px; background:var(--bg1); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-weight:bold; font-size:14px; }
+.tm-nd.d .tm-cr { background:var(--teal2); border-color:var(--teal2); color:white; } .tm-nd.a .tm-cr { background:var(--bg0); border-color:var(--blue); color:var(--blue); box-shadow:0 0 12px rgba(68,147,248,0.4); }
+/* --- View 2: Dash --- */
+#v-dash { flex-direction:row; height:100vh; overflow:hidden; }
+.pnl { display:flex; flex-direction:column; height:100%; border-right:1px solid var(--border); } .pl { width:240px; background:var(--bg1); flex-shrink:0;} .pc { flex-grow:1; background:var(--bg0); min-width:0; } .pr { width:320px; background:var(--bg1); flex-shrink:0; border:none; z-index:10; }
+.tr-it { padding:4px 16px; font-family:var(--f-mono); font-size:12px; color:var(--txt1); cursor:pointer; } .tr-it:hover { background:var(--bg4); } .tr-it.a { background:var(--bg3); color:var(--txt0); border-left:2px solid var(--blue); padding-left:14px; }
+.tr-ch { display:none; padding-left:20px; } .tr-o > .tr-ch { display:block; } .tr-o > .tr-it svg.fid { transform:rotate(90deg); transition:0.18s; }
+.tbb { display:flex; background:var(--bg1); border-bottom:1px solid var(--border); } .tb { padding:8px 16px; border-right:1px solid var(--border); font-family:var(--f-mono); font-size:13px; color:var(--txt1); cursor:pointer; border-bottom:2px solid transparent; } .tb.a { background:var(--bg2); color:var(--txt0); border-bottom-color:var(--blue); }
+.cd-l { display:flex; font-family:var(--f-mono); font-size:13px; line-height:1.6; } .cd-n { width:44px; text-align:right; padding-right:12px; color:var(--txt3); border-right:1px solid var(--border); margin-right:16px; flex-shrink:0; user-select:none; } .cd-t { white-space:pre; flex-grow:1; }
+.cd-e { background:rgba(248,81,73,0.08); } .cd-e .cd-n { color:var(--red); border-color:var(--red); padding-right:11px; }
+.msg { display:flex; gap:12px; margin-bottom:16px; } .msg.u { flex-direction:row-reverse; } .av { width:28px; height:28px; border-radius:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; color:white; background:var(--blue-dim); } .msg.ag .av { background:var(--purple); }
+.bub { background:var(--bg2); padding:12px; border-radius:12px; font-size:13px; line-height:1.5; color:var(--txt0); } .msg.u .bub { background:var(--bg3); border-radius:12px 2px 12px 12px; } .msg.ag .bub { border-left:3px solid var(--purple); border-radius:2px 12px 12px 12px; }
+.thk { background:var(--bg3); border:1px solid var(--border2); border-left:3px solid var(--orange); border-radius:6px; overflow:hidden; margin-top:8px; } .thk-h { padding:8px 12px; font-size:12px; color:var(--txt1); cursor:pointer; } .thk-b { display:none; padding:0 12px 12px; font-family:var(--f-mono); font-size:11px; color:var(--txt2); flex-direction:column; gap:6px; } .thk.o .thk-b { display:flex; }
+/* --- View 3: Exec --- */
+#v-exec { background:var(--bg1); }
+.stx { display:flex; gap:16px; position:relative; padding-bottom:24px; } .stx::after { content:''; position:absolute; left:11px; top:24px; bottom:0; width:2px; background:var(--border); z-index:1; } .stx:last-child::after { display:none; } .stx.d::after { background:var(--teal2); }
+.sxi { width:24px; height:24px; border-radius:12px; background:var(--bg2); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; position:relative; z-index:2; } .stx.d .sxi { background:var(--teal2); border-color:var(--teal2); color:white; } .stx.r .sxi { border-color:var(--blue); border-top-color:transparent; animation:sp 1s linear infinite; }
+@keyframes sp { 100% { transform:rotate(360deg); } }
+.dfw { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rad); font-family:var(--f-mono); font-size:12px; overflow:hidden; opacity:0; transform:translateY(10px); transition:0.4s; display:none; margin-top:24px; }
+.dfb { background:rgba(248,81,73,0.06); border-top:2px solid var(--red); padding:12px; } .dfa { background:rgba(57,211,83,0.06); border-top:2px solid var(--teal); padding:12px; }
+/* --- View 4: Exp --- */
+#v-exp { background:var(--bg0); }
+.lng { display:flex; height:6px; border-radius:3px; overflow:hidden; margin-top:16px; }
+.ndd { position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; background:var(--bg3); border:2px solid var(--border2); cursor:pointer; }
+.lin { position:absolute; background:var(--border); transform-origin:left center; height:2px; }
+/* --- View 5: Set --- */
+#v-set { background:var(--bg1); }
+.sw-b { width:36px; height:20px; border-radius:10px; background:var(--bg3); border:1px solid var(--border2); position:relative; cursor:pointer; transition:0.2s; } .sw-b::after { content:''; position:absolute; top:1px; left:1px; width:16px; height:16px; background:var(--txt1); border-radius:8px; transition:0.2s; } .sw-b.on { background:var(--blue-dim); border-color:var(--blue-dim); } .sw-b.on::after { transform:translateX(16px); background:white; }
+#tst { position:fixed; bottom:24px; right:24px; background:var(--bg3); border:1px solid var(--border2); border-left:3px solid var(--teal); padding:12px 16px; border-radius:var(--rad); color:var(--txt0); font-size:13px; display:flex; align-items:center; gap:8px; z-index:1000; opacity:0; transform:translateY(20px); transition:0.3s; pointer-events:none; } #tst.s { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<nav id="nav" class="flx jb ic" style="display:none">
+  <div class="flx ic gap4">
+    <div class="flx ic gap2 f-syn" style="font-size:18px;"><div style="width:8px;height:8px;background:var(--blue);border-radius:50%;box-shadow:0 0 8px var(--blue);"></div> ⬡ AutoGPT Dev</div>
+    <div style="width:1px;height:24px;background:var(--border);margin:0 8px;"></div>
+    <div class="flx gap2"><div class="nl act" onclick="vw('dash')">Dashboard</div><div class="nl" onclick="vw('exp')">Explorer</div><div class="nl" onclick="vw('exec')">Execution</div><div class="nl" onclick="vw('set')">Settings</div></div>
+  </div>
+  <div class="flx ic gap4">
+    <div class="pill border-border f-mon" id="nav-repo-info" style="visibility:hidden"><i data-lucide="github" style="width:14px;margin-right:6px"></i> <span id="nav-repo-name">loaded_repo</span> <span class="bdg" style="margin-left:8px;background:rgba(57,211,83,0.15);color:var(--teal2);">main</span></div>
+    <button class="btn-g btn ts-12" style="padding:4px 10px;">New Repo</button>
+    <div style="width:28px;height:28px;border-radius:14px;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;">AD</div>
+  </div>
+</nav>
+
+<!-- View 1 -->
+<div id="v-land" class="view act"><div class="flx col ic w1">
+  <div class="hero">
+    <div class="pill tx-1 mb-6" style="margin-bottom:24px;">⚡ Now in Beta · Autonomous Agent · 5-Phase System</div>
+    <h1>Your AI <span class="t-blu">developer</span><br>agent is ready.</h1>
+    <p class="tx-1" style="font-size:18px;max-width:520px;margin:0 auto;line-height:1.5;">Drop a GitHub repo URL. Ask a question or give a task. Watch AutoGPT read your codebase, fix bugs, and ship code.</p>
+    <div class="repo-in flx ic gap4 w1">
+      <i data-lucide="github" class="tx-1" style="margin-left:8px;"></i>
+      <input type="text" placeholder="github.com/username/repository">
+      <button class="btn btn-p flx ic gap2" onclick="initA()">Analyze Repo <i data-lucide="arrow-right" style="width:16px;"></i></button>
+    </div>
+    <div class="flx gap2 jc mt-2"><div class="pill btn-g" style="cursor:pointer">alexdev/ecommerce</div><div class="pill btn-g" style="cursor:pointer">openai/whisper</div></div>
+  </div>
+  <div class="flx gap4 jc" style="max-width:900px;margin-bottom:40px;">
+    <div class="card flx col ic ts-13 tx-1" style="padding:24px;text-align:center;flex:1"><i data-lucide="folder-tree" class="t-blu mb-2" style="margin-bottom:12px"></i><b class="tx-0 f-syn ts-14">Repository-level</b>Understands entire codebase</div>
+    <div class="card flx col ic ts-13 tx-1" style="padding:24px;text-align:center;flex:1"><i data-lucide="code-2" class="t-pur mb-2" style="margin-bottom:12px"></i><b class="tx-0 f-syn ts-14">AST-level parsing</b>Smarter than naive splits</div>
+    <div class="card flx col ic ts-13 tx-1" style="padding:24px;text-align:center;flex:1"><i data-lucide="refresh-cw" class="t-tea mb-2" style="margin-bottom:12px"></i><b class="tx-0 f-syn ts-14">Autonomous loop</b>Acts, observes, retries</div>
+    <div class="card flx col ic ts-13 tx-1" style="padding:24px;text-align:center;flex:1"><i data-lucide="wrench" class="t-org mb-2" style="margin-bottom:12px"></i><b class="tx-0 f-syn ts-14">Tool-equipped</b>Reads, writes, runs tests</div>
+  </div>
+  <div class="flx col ic w1 p-pipe">
+    <div class="bdg mb-2">5-Layer Architecture</div>
+    <div class="flx w1 jb mt-4" style="margin-top:24px;">
+      <div class="p-node"><div class="p-ic"><i data-lucide="download"></i></div><b class="f-syn ts-13">Layer 1: Ingest</b><div class="ts-11 tx-2">Clone repo, filter noise</div></div><div class="p-arr"></div>
+      <div class="p-node"><div class="p-ic"><i data-lucide="brain-circuit"></i></div><b class="f-syn ts-13">Layer 2: RAG</b><div class="ts-11 tx-2">AST chunking, vector DB</div></div><div class="p-arr"></div>
+      <div class="p-node"><div class="p-ic"><i data-lucide="bot"></i></div><b class="f-syn ts-13">Layer 3: Agent</b><div class="ts-11 tx-2">Plan, call tools, observe</div></div><div class="p-arr"></div>
+      <div class="p-node"><div class="p-ic"><i data-lucide="hammer"></i></div><b class="f-syn ts-13">Layer 4: Tools</b><div class="ts-11 tx-2">read, write, pytest tests</div></div><div class="p-arr"></div>
+      <div class="p-node"><div class="p-ic"><i data-lucide="repeat"></i></div><b class="f-syn ts-13">Layer 5: Loop</b><div class="ts-11 tx-2">Test → fix → retry 15x</div></div>
+    </div>
+  </div>
+  <div class="flx gap4 jb w1" style="max-width:1000px;margin:0 auto 80px;">
+    <div class="flx col w1" style="flex:1;">
+      <h3 class="f-syn mb-4">Use Cases to Demo</h3>
+      <div class="uc-g mt-4">
+        <div class="card ucc" style="border-left:3px solid var(--blue)" onclick="initA()"><h4 class="t-blu f-syn">UC-01: Explain repo</h4><p class="ts-13 tx-1 mt-2">get_repo_map() module descriptions.</p></div>
+        <div class="card ucc" style="border-left:3px solid var(--red)" onclick="initA()"><h4 class="t-red f-syn">UC-02: Find auth bug</h4><p class="ts-13 tx-1 mt-2">Pinpoints bug location & explains.</p></div>
+        <div class="card ucc" style="border-left:3px solid var(--teal)" onclick="initA()"><h4 class="t-tea f-syn">UC-03: Add feature</h4><p class="ts-13 tx-1 mt-2">Creates file & passes tests.</p></div>
+        <div class="card ucc" style="border-left:3px solid var(--purple)" onclick="initA()"><h4 class="t-pur f-syn">UC-04: Refactor</h4><p class="ts-13 tx-1 mt-2">Generates before/after diff logic.</p></div>
+      </div>
+    </div>
+    <div class="flx col w1" style="flex:1;">
+      <h3 class="f-syn mb-4">Roadmap</h3>
+      <div class="flx jb tm-ln">
+        <div class="tm-nd d"><div class="tm-cr"><i data-lucide="check" style="width:16px;"></i></div><p class="ts-13">Phase 1</p><span class="ts-11 tx-2">MVP</span></div>
+        <div class="tm-nd d"><div class="tm-cr"><i data-lucide="check" style="width:16px;"></i></div><p class="ts-13">Phase 2</p><span class="ts-11 tx-2">Smart</span></div>
+        <div class="tm-nd a"><div class="tm-cr"><i data-lucide="zap" style="width:16px;"></i></div><p class="ts-13 t-blu f-syn">Phase 3</p><span class="ts-11 t-blu">Modifier</span></div>
+        <div class="tm-nd text-txt2"><div class="tm-cr tx-2"></div><p class="ts-13 tx-2">Phase 4</p><span class="ts-11 tx-2">Auto</span></div>
+        <div class="tm-nd text-txt2"><div class="tm-cr tx-2"></div><p class="ts-13 tx-2">Phase 5</p><span class="ts-11 tx-2">Prod</span></div>
+      </div>
+      <div class="flx jc gap2 w1 mt-4" style="margin-top:40px;flex-wrap:wrap"><span class="bdg">Python</span> <span class="bdg">FastAPI</span> <span class="bdg">LangGraph</span> <span class="bdg">FAISS</span> <span class="bdg">OpenAI</span></div>
+    </div>
+  </div>
+  <div class="tx-2 ts-12" style="text-align:center;padding:40px;border-top:1px solid var(--border);">AutoGPT Dev — Autonomous AI for Developers</div>
+</div></div>
+
+<!-- View 2 -->
+<div id="v-dash" class="view">
+  <div class="pnl pl">
+    <div class="flx jb ic" style="padding:12px 16px;border-bottom:1px solid var(--border);"><b class="f-syn ts-12 tx-2">EXPLORER</b><i data-lucide="chevron-left" class="tx-2" style="width:16px"></i></div>
+    <div style="padding:16px;border-bottom:1px solid var(--border);"><b id="dash-repo-name">No Repository</b><div class="ts-12 tx-1" id="dash-repo-owner">Load a repo to start</div><div class="flx ic gap2 mt-2" style="margin-top:8px"><div class="bdg" style="background:rgba(57,211,83,0.15);color:var(--teal2);">main</div><div class="ts-11 tx-2" id="dash-time">Just now</div></div></div>
+    <div style="overflow-y:auto;padding-top:8px;" class="f-mon ts-12" id="repo-tree-box">
+      <div style="padding:16px;color:var(--txt2);">Awaiting repository ingestion...</div>
+    </div>
+  </div>
+  <div class="pnl pc">
+    <div class="tbb" id="code-tabs"></div>
+    <div class="flx col" style="flex:1;overflow-y:auto;overflow-x:auto;padding-top:8px;" id="code-view">
+      <div style="padding:24px;color:var(--txt2);text-align:center;margin-top:40px;">Select a file to view its source code.</div>
+    </div>
+    <div class="flx jb ic f-mon ts-11 tx-1" style="height:24px;border-top:1px solid var(--border);padding:0 16px;background:var(--bg3);" id="code-footer"><div>No file loaded</div></div>
+  </div>
+  <div class="pnl pr">
+    <div class="flx" style="border-bottom:1px solid var(--border)"><div class="f-mon ts-13 t-blu" style="flex:1;text-align:center;padding:12px;border-bottom:2px solid var(--blue);">Agent</div><div class="f-mon ts-13 tx-1" style="flex:1;text-align:center;padding:12px;cursor:pointer;" onclick="shCtx()">Context</div></div>
+    <div class="flx col gap4" style="flex:1;overflow-y:auto;padding:16px;" id="chat-box">
+      <div style="color:var(--txt2);font-size:13px;text-align:center;margin-top:40px;">Agent ready. Type a task below.</div>
+    </div>
+    <div style="padding:16px;border-top:1px solid var(--border);background:var(--bg1);">
+      <textarea id="chat-input" rows="2" placeholder="Ask a task or bug fix... e.g., 'Find the bug in login'"></textarea>
+      <div class="flx jb ic mt-2" style="margin-top:8px;"><div class="flx gap2"></div><button class="btn btn-p" style="padding:6px 12px;" onclick="runQuery()"><i data-lucide="send" style="width:14px"></i></button></div>
+    </div>
+  </div>
+</div>
+
+<!-- View 3 -->
+<div id="v-exec" class="view">
+  <div class="flx jb ic card bd-b" style="padding:16px 24px;border:none;border-bottom:1px solid var(--border);border-radius:0;">
+    <div class="flx ic gap4"><button class="btn btn-g" style="padding:6px" onclick="vw('dash')"><i data-lucide="arrow-left" style="width:16px"></i></button><div class="flx col"><b class="f-syn" id="exec-title">Active AI Job</b><span class="ts-12 tx-2">Iteration Loop · Agent Brain</span></div></div>
+    <div class="pill flx ic gap2"><div style="width:8px;height:8px;background:var(--blue);border-radius:4px;box-shadow:0 0 8px var(--blue);"></div> <span id="xsi" class="ts-13">Running</span></div>
+  </div>
+  <div class="flx h1">
+    <div class="pnl w1" style="width:55%;border-right:1px solid var(--border);">
+      <div class="f-mon ts-12 t-tea" style="flex:1;background:var(--bg0);padding:16px;overflow-y:auto;" id="xlog">
+        <div class="mb-1" style="margin-bottom:4px"><span class="tx-2">[System]</span> Awaiting job start...</div>
+      </div>
+    </div>
+    <div class="pnl pc" style="width:45%;padding:24px;background:var(--bg0);" id="xdb-container">
+      <div style="color:var(--txt2);text-align:center;margin-top:40px">Diff data will appear here.</div>
+    </div>
+  </div>
+</div>
+
+<!-- View 4 -->
+<div id="v-exp" class="view">
+  <div style="padding:24px;border-bottom:1px solid var(--border);background:var(--bg1);">
+    <div class="flx ic gap4"><i data-lucide="git-merge" class="t-blu"></i><h2 class="f-syn" id="exp-h2">No repository loaded</h2></div>
+    <div class="flx ic gap4 mt-4 ts-13 f-mon tx-1" style="margin-top:16px;"><div class="bdg" id="exp-files">0 files</div><div class="bdg" id="exp-lines">0 lines</div><span>Python/JS</span><span id="exp-time"></span></div>
+    <div class="lng"><div style="width:78%;background:var(--blue)"></div><div style="width:12%;background:var(--yellow)"></div><div style="width:6%;background:var(--orange)"></div><div style="width:4%;background:var(--txt3)"></div></div>
+    <div class="flx ic gap4 mt-4 relative" style="margin-top:24px;position:relative"><i data-lucide="search" class="tx-1" style="position:absolute;left:12px;"></i><input type="text" class="card" placeholder="Search codebase semantically..." style="width:100%;padding:12px 12px 12px 40px;font-family:var(--f-body);font-size:16px;"><div class="f-mon ts-12 tx-2" style="position:absolute;right:16px;">search_code()</div></div>
+  </div>
+  <div class="flx p-4 gap4" style="padding:24px;gap:24px;">
+    <div class="flx col gap4" style="width:60%;" id="exp-sums">
+      <div class="flx jb ic"><h3 class="f-syn">File Summaries</h3><div class="f-mon ts-12 tx-2">get_repo_map()</div></div>
+      <div style="color:var(--txt2);padding:16px;">Awaiting repository...</div>
+    </div>
+    <div class="card flx col" style="width:40%;padding:24px;background:var(--bg1);">
+      <div class="flx jb ic"><h3 class="f-syn">Dependency Map</h3><div class="f-mon ts-12 tx-2">dynamic</div></div>
+      <div class="flx ic jc relative" style="flex:1;min-height:400px;position:relative;" id="dep-map">
+        <div style="color:var(--txt2)">Awaiting repository...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View 5 -->
+<div id="v-set" class="view">
+  <div class="flx col gap4" style="max-width:680px;margin:40px auto;width:100%;gap:24px;padding-bottom:80px;">
+    <div class="card p-4 flx col gap4" style="padding:24px;gap:16px;">
+      <div class="flx ic gap2"><i data-lucide="cpu" class="tx-1"></i><h3 class="f-syn ts-14">AI Configuration</h3></div>
+      <div><label class="ts-13 tx-1">OpenAI API Key</label><input type="password" id="setting-api-key" placeholder="sk-..." style="border:1px solid var(--border);border-radius:6px;padding:8px;background:var(--bg1);margin-top:8px;"></div>
+      <div>
+        <label class="ts-13 tx-1 mb-2">Model Selection</label>
+        <div class="flx gap2 mt-2" style="background:var(--bg3);border-radius:6px;padding:4px;margin-top:8px;">
+          <div class="btn btn-g model-btn" onclick="selM(this)" style="flex:1;border:none">GPT-4o</div>
+          <div class="btn btn-g model-btn" onclick="selM(this)" style="flex:1;border:none">Claude 3</div>
+          <div class="btn btn-p model-btn" onclick="selM(this)" style="flex:1">Local</div>
+        </div>
+      </div>
+    </div>
+    <div class="card p-4 flx col gap4" style="padding:24px;gap:16px;">
+      <div class="flx ic gap2"><i data-lucide="bot" class="tx-1"></i><h3 class="f-syn ts-14">Agent Behavior</h3></div>
+      <div class="flx jb ic" style="border-bottom:1px solid var(--border);padding-bottom:12px;"><div><div class="ts-14">Auto-run tests after changes</div><div class="ts-12 tx-2">Agent uses pytest to verify writes</div></div><div class="sw-b on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="flx jb ic" style="padding-top:12px;"><div><div class="ts-14">Require approval before writing</div><div class="ts-12 tx-2">Pause agent before write_file()</div></div><div class="sw-b" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <button class="btn btn-p w1 jc" onclick="tS()">Save Configuration</button>
+  </div>
+</div>
+
+<div id="tst"><i data-lucide="check" class="t-tea" style="width:16px"></i> Settings saved</div>
+
+<script>
+lucide.createIcons();
+function vw(id){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('act'));
+  document.getElementById('v-'+id).classList.add('act');
+  document.getElementById('nav').style.display=(id==='land')?'none':'flex';
+  document.querySelectorAll('.nl').forEach(e=>e.classList.remove('act'));
+  let al=document.querySelector(`.nl[onclick="vw('${id}')"]`);
+  if(al) al.classList.add('act');
+}
+function selM(el) {
+   document.querySelectorAll('.model-btn').forEach(b => { b.classList.remove('btn-p'); b.classList.add('btn-g'); b.style.border='none'; });
+   el.classList.remove('btn-g'); el.classList.add('btn-p'); el.style.border='';
+}
+function tS() { 
+  let t=document.getElementById('tst'); 
+  let key = document.getElementById('setting-api-key').value;
+  let activeModel = document.querySelector('.model-btn.btn-p').innerText;
+  fetch('http://127.0.0.1:8050/api/settings', {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({openai_api_key: key, llm_model: activeModel.toLowerCase()})
+  }).then(r=>r.json()).then(d=>{
+      t.classList.add('s'); setTimeout(()=>t.classList.remove('s'),3000); 
+  });
+}
+fetch('http://127.0.0.1:8050/api/settings').then(r=>r.json()).then(d=>{
+   if(d.openai_api_key) document.getElementById('setting-api-key').value = d.openai_api_key;
+   if(d.llm_model) {
+       document.querySelectorAll('.model-btn').forEach(b => {
+           if(b.innerText.toLowerCase() === d.llm_model.toLowerCase()) selM(b);
+       });
+   }
+});
+function tgT(e) { e.parentElement.classList.toggle('tr-o'); }
+function initA() { 
+  vw('dash'); 
+  const repoInput = document.querySelector('.repo-in input').value;
+  if(!repoInput) {
+     alert("Please enter a valid GitHub repository URL! Example: https://github.com/psf/requests");
+     vw('land');
+     return;
+  }
+  
+  document.querySelector('.pl b').innerText = "Cloning repository...";
+  document.getElementById('repo-tree-box').innerHTML = "<div style='padding:16px;color:var(--txt1)'>Cloning... this may take a moment.</div>";
+  document.getElementById('exp-sums').innerHTML = "<div style='padding:16px;color:var(--txt1)'>Loading and walking repo tree...</div>";
+  if(document.getElementById('exp-h2')) document.getElementById('exp-h2').innerText = "Cloning...";
+  
+  fetch('http://127.0.0.1:8050/api/ingest', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ repo_url: repoInput })
+  }).then(r => r.json()).then(d => {
+    console.log('Ingest:', d);
+    if(d.status === 'success' && d.files) {
+       document.querySelector('.pl b').innerText = d.repo_name;
+       document.getElementById('dash-repo-name').innerText = d.repo_name;
+       document.getElementById('dash-repo-owner').innerText = repoInput;
+       document.getElementById('dash-time').innerText = "Active Session";
+       document.getElementById('nav-repo-name').innerText = d.repo_name;
+       document.getElementById('nav-repo-info').style.visibility = 'visible';
+       if(document.getElementById('exp-h2')) document.getElementById('exp-h2').innerText = d.repo_name;
+       if(document.getElementById('exp-files')) document.getElementById('exp-files').innerText = d.file_count + " files";
+       if(document.getElementById('exp-time')) document.getElementById('exp-time').innerText = "Analyzed: Just now";
+       
+       let treeHTML = "";
+       d.files.slice(0, 30).forEach(f => {
+          let parts = f.relative_path.split("/");
+          let name = parts[parts.length-1];
+          let escapedPath = f.absolute_path.replace(/\\/g, '\\\\');
+          treeHTML += `<div class="tr-it" style="cursor:pointer" onclick="openF('${escapedPath}', '${name}')"><i data-lucide="file-code" style="width:14px"></i> ${name}</div>`;
+       });
+       document.getElementById('repo-tree-box').innerHTML = treeHTML || "<div style='padding:16px'>No allowed files found.</div>";
+       
+       let sumHTML = '<div class="flx jb ic"><h3 class="f-syn">Repository File Content</h3></div>';
+       d.files.slice(0, 15).forEach(f => {
+          sumHTML += `<div class="card p-4 uc-card" style="padding:16px;border-left:none;"><div class="flx jb"><div class="f-head f-mon t-blu">${f.relative_path}</div><span class="bdg">${f.language}</span></div></div>`;
+       });
+       document.getElementById('exp-sums').innerHTML = sumHTML;
+       
+       let pfolders = new Set();
+       d.files.forEach(f => {
+         let p = f.relative_path.split('/')[0];
+         if(p && !p.includes('.')) pfolders.add(p);
+       });
+       let fArr = Array.from(pfolders).slice(0, 6);
+       if(fArr.length === 0 && d.files.length > 0) fArr = ["root_files"];
+       
+       const colors = ['var(--blue)', 'var(--orange)', 'var(--red)', 'var(--teal)', 'var(--purple)'];
+       let depHTML = "";
+       fArr.forEach((folder, i) => {
+         let top = 15 + Math.random()*70;
+         let left = 15 + Math.random()*70;
+         let color = colors[i % colors.length];
+         depHTML += `<div class="ndd" style="width:64px;height:64px;border-color:${color};color:${color};top:${top}%;left:${left}%;position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid;background:var(--bg3);font-size:11px;font-weight:bold;box-shadow: 0 4px 12px rgba(0,0,0,0.5);">${folder}</div>`;
+       });
+       document.getElementById('dep-map').innerHTML = depHTML;
+       
+       lucide.createIcons();
+    } else {
+       alert("Error from Server API: " + d.message);
+       document.querySelector('.pl b').innerText = "Clone failed.";
+       document.getElementById('repo-tree-box').innerHTML = `<div style="padding:16px;color:var(--red)">${d.message}</div>`;
+    }
+  }).catch(e => {
+    console.error(e);
+    alert("Network Error while cloning! Make sure the backend server (python main.py) is running on port 8050.");
+  });
+}
+
+function shCtx() {
+  let cb = document.getElementById('chat-box');
+  cb.innerHTML += `<div class="msg" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:12px;font-size:12px;color:var(--txt1)"><i data-lucide="info" style="width:14px;display:inline-block;margin-bottom:-2px;margin-right:6px"></i> <b>Auto-Context Enabled:</b> The Agent automatically triggers semantic code searches natively using AST vectors. Manual file selection is not required!</div>`;
+  cb.scrollTop = cb.scrollHeight;
+  lucide.createIcons();
+}
+function openF(path, name) {
+  document.getElementById('code-tabs').innerHTML = `<div class="tb a flx ic gap2">${name}</div>`;
+  document.getElementById('code-view').innerHTML = `<div style="padding:24px;color:var(--txt2);text-align:center">Loading ${name}...</div>`;
+  fetch('http://127.0.0.1:8050/api/file', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ filepath: path })
+  }).then(r => r.json()).then(d => {
+    if(d.status === "success") {
+       let lines = d.content.split('\\n');
+       let html = "";
+       lines.forEach((l, i) => {
+         let escaped = l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+         html += `<div class="cd-l"><div class="cd-n">${i+1}</div><div class="cd-t">${escaped}</div></div>`;
+       });
+       document.getElementById('code-view').innerHTML = html;
+       document.getElementById('code-footer').innerHTML = `<div>${name}</div><div>${lines.length} lines</div>`;
+    } else {
+       document.getElementById('code-view').innerHTML = `<div style="color:var(--red);padding:24px;">Error: ${d.message}</div>`;
+    }
+  });
+}
+
+function runQuery() {
+  const query = document.getElementById('chat-input').value;
+  if(!query) return;
+  
+  const chat = document.getElementById('chat-box');
+  chat.innerHTML += `<div class="msg u"><div class="av">U</div><div class="bub">${query.replace(/</g,"&lt;")}</div></div>`;
+  document.getElementById('chat-input').value = "";
+  
+  vw('exec'); 
+  document.getElementById('exec-title').innerText = "Task: " + query;
+  document.getElementById('xlog').innerHTML = `<div class="mb-1" style="margin-top:4px"><span class="tx-2">[System]</span> Sending task to agent reasoning loop...</div>`;
+  document.getElementById('xsi').innerText = 'Processing...';
+  
+  fetch('http://127.0.0.1:8050/api/agent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: query })
+  }).then(r => r.json()).then(data => {
+      document.getElementById('xsi').innerText = 'Idle';
+      let safeResponse = data.response.replace(/</g,"&lt;").replace(/\\n/g, "<br>");
+      document.getElementById('xlog').innerHTML += `<div class="mb-1" style="margin-top:4px;color:var(--txt0)"><br><b>Agent Output:</b><br>${safeResponse}</div>`;
+      chat.innerHTML += `<div class="msg ag"><div class="av">⬡</div><div class="bub">${safeResponse}</div></div>`;
+      vw('dash'); 
+  }).catch(e => {
+      document.getElementById('xlog').innerHTML += `<div class="mb-1 t-red">Network Error: AI execution failed.</div>`;
+  });
+}
+</script>
+</body>
+</html>

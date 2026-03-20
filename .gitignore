@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+*.so
+
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Environment / Secrets (NEVER commit this!)
+.env
+autogpt-dev/.env
+
+# Vector store data (user-specific, regenerated per run)
+autogpt-dev/vector_store/
+
+# Temp clone artifacts
+/tmp/
+*.tmp
+
+# Temp test scripts
+autogpt-dev/crash_test.py
+autogpt-dev/test_ingest.py
+autogpt-dev/test_integration.py
+autogpt-dev/curl_post.py
+
+# IDE / OS
+.idea/
+.vscode/
+*.DS_Store
+Thumbs.db
+
+# Pytest
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Logs
+*.log

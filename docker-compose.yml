@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  autogpt-dev:
+    build: .
+    ports:
+      - "8050:8050"
+    env_file:
+      - autogpt-dev/.env
+    volumes:
+      - /tmp/autogpt-repos:/tmp/autogpt-repos
+    restart: unless-stopped
